@@ -1,0 +1,110 @@
+<title>New Year's Chase</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=PT+Sans:wght@400;700&display=swap">
+<style>
+/* Layout: a single screening-room column — the film frame, then a transport bar styled like a projector console. */
+:root {
+  --bg: #e9eef5;          /* frosty paper */
+  --fg: #18213a;          /* ink */
+  --muted: #5b6684;
+  --panel: #ffffff;
+  --line: #c9d2e3;
+  --accent: #c8322b;      /* New-Year red */
+  --gold: #d79a1f;
+  --display: "Rubik Mono One", "Arial Black", Impact, sans-serif;
+  --body: "PT Sans", "Trebuchet MS", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1222; --fg: #e8ecf7; --muted: #94a0c0; --panel: #161d33; --line: #2a3454;
+    --accent: #ff5a4e; --gold: #f2b84a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1222; --fg: #e8ecf7; --muted: #94a0c0; --panel: #161d33; --line: #2a3454;
+  --accent: #ff5a4e; --gold: #f2b84a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 40px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(20px, 3.4vw, 32px); margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.sub { color: var(--muted); margin: 0; font-size: 15px; }
+.screen {
+  position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9;
+  background: #0b1020; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line), 0 18px 50px -20px rgba(10,20,50,.55);
+}
+canvas { display: block; width: 100%; height: 100%; }
+.big-play {
+  position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5,10,25,.25);
+  border: 0; cursor: pointer; color: #fff; font: inherit;
+}
+.big-play .disc {
+  width: clamp(64px, 11vw, 104px); aspect-ratio: 1; border-radius: 50%;
+  background: #c8322b; display: grid; place-items: center;
+  box-shadow: 0 0 0 6px rgba(255,255,255,.85), 0 10px 30px rgba(0,0,0,.5);
+  transition: transform .15s ease;
+}
+.big-play:hover .disc, .big-play:focus-visible .disc { transform: scale(1.07); }
+.big-play:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.big-play svg { width: 42%; height: 42%; margin-left: 8%; }
+.big-play .hint { position: absolute; bottom: 7%; font-size: clamp(12px, 1.6vw, 15px); letter-spacing: .08em; text-transform: uppercase; opacity: .9; text-shadow: 0 1px 4px #000; }
+.controls {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
+}
+.controls button {
+  font: 700 14px var(--body); color: var(--fg); background: transparent; border: 1px solid var(--line);
+  border-radius: 4px; padding: 7px 12px; cursor: pointer; min-width: 44px;
+}
+.controls button:hover { border-color: var(--accent); }
+.controls button:focus-visible, #scrub:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.controls button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; min-width: 92px; }
+#scrub { flex: 1 1 220px; min-width: 0; accent-color: var(--accent); }
+.scenes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.scenes button {
+  font: 13px var(--body); color: var(--muted); background: transparent; border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 11px; cursor: pointer;
+}
+.scenes button.on { color: var(--fg); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.scenes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { color: var(--muted); font-size: 14px; margin: 2px 0 0; max-width: 70ch; line-height: 1.5; }
+@media (max-width: 520px) { .time { min-width: 0; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Новогодняя <span>погоня</span></h1>
+    <p class="sub">A New Year's Chase · 1 minute · sound on</p>
+  </header>
+
+  <div class="screen" id="screen">
+    <canvas id="film" width="1280" height="720" aria-label="Animated cartoon: a fox chases a squirrel through a snowy town on New Year's Eve"></canvas>
+    <button class="big-play" id="bigPlay" aria-label="Play the cartoon">
+      <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg></span>
+      <span class="hint">Включите звук · Sound on</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn" aria-label="Play">▶ Play</button>
+    <button id="restartBtn" aria-label="Restart from the beginning">⟲</button>
+    <input id="scrub" type="range" min="0" max="60" step="0.01" value="0" aria-label="Position in the cartoon">
+    <span class="time" id="time">0:00 / 1:00</span>
+    <button id="muteBtn" aria-pressed="false" aria-label="Mute sound">🔊</button>
+  </div>
+
+  <ul class="scenes" id="scenes" aria-label="Jump to scene"></ul>
+
+  <p class="note">An original slapstick short in the spirit of the classic Soviet winter chase cartoons: a lanky fox, a quick squirrel, a skating rink, a sledding hill and a town square waiting for midnight. Characters, story and music are original. Space plays and pauses; the arrow keys skip 5 seconds.</p>
+</div>
