@@ -1,0 +1,122 @@
+<title>Happy Birthday, Luka</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&family=Nunito:wght@400;700&display=swap">
+<style>
+/* Layout: one centered column like a small private screening — film frame first, then a quiet control strip and the three wishes. */
+:root {
+  --bg: #eef2fb;          /* morning sky */
+  --fg: #1d1b3a;          /* midnight ink */
+  --muted: #5d5a83;
+  --panel: #ffffff;
+  --line: #d3d6ec;
+  --accent: #e2475e;      /* heart red */
+  --gold: #e7a52a;        /* candle gold */
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #110f24; --fg: #f1eefb; --muted: #a9a4cf; --panel: #1b1835; --line: #312d57;
+    --accent: #ff6f86; --gold: #ffc35a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #110f24; --fg: #f1eefb; --muted: #a9a4cf; --panel: #1b1835; --line: #312d57;
+  --accent: #ff6f86; --gold: #ffc35a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 40px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 18px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 4vw, 40px); margin: 0; letter-spacing: .005em; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.sub { font-family: var(--hand); font-size: clamp(20px, 2.6vw, 26px); color: var(--muted); margin: 0; }
+.screen {
+  position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9;
+  background: #0b0a1c; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line), 0 22px 60px -24px rgba(40, 20, 80, .6);
+}
+canvas { display: block; width: 100%; height: 100%; }
+.big-play {
+  position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 8, 30, .28);
+  border: 0; cursor: pointer; color: #fff; font: inherit;
+}
+.big-play .disc {
+  width: clamp(64px, 11vw, 108px); aspect-ratio: 1; border-radius: 50%;
+  background: #e2475e; display: grid; place-items: center;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, .85), 0 10px 34px rgba(0, 0, 0, .5);
+  transition: transform .15s ease;
+}
+.big-play:hover .disc, .big-play:focus-visible .disc { transform: scale(1.07); }
+.big-play:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.big-play svg { width: 42%; height: 42%; margin-left: 8%; }
+.big-play .hint { position: absolute; bottom: 7%; font: 700 clamp(12px, 1.6vw, 15px) var(--body); letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 1px 4px #000; }
+.controls {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+.controls button {
+  font: 700 14px var(--body); color: var(--fg); background: transparent; border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 14px; cursor: pointer; min-width: 44px;
+}
+.controls button:hover { border-color: var(--accent); }
+.controls button:focus-visible, #scrub:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.controls button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; min-width: 92px; }
+#scrub { flex: 1 1 220px; min-width: 0; accent-color: var(--accent); }
+.scenes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.scenes button {
+  font: 13px var(--body); color: var(--muted); background: transparent; border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 11px; cursor: pointer;
+}
+.scenes button.on { color: var(--fg); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); }
+.scenes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wishes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 6px 0 0; padding: 0; list-style: none; }
+.wishes li { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 2px solid var(--line); min-width: 0; }
+.wishes small { font: 700 12px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.wishes b { font: 700 clamp(22px, 3vw, 30px) var(--hand); color: var(--fg); }
+.wishes li:nth-child(1) { border-color: var(--gold); }
+.wishes li:nth-child(3) { border-color: var(--accent); }
+.sign { font: 700 clamp(22px, 3vw, 28px) var(--hand); color: var(--muted); margin: 4px 0 0; }
+@media (max-width: 560px) { .wishes { grid-template-columns: 1fr; } .time { min-width: 0; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Happy Birthday, <span>Luka</span></h1>
+    <p class="sub">29 November · a little film from Dad &amp; Anna</p>
+  </header>
+
+  <div class="screen" id="screen">
+    <canvas id="film" width="1280" height="720" aria-label="Birthday film for Luka: a starry sky spells his name, balloons say be happy, a hot-air balloon journey says enjoy your life, two hearts say stay loved, and a birthday cake"></canvas>
+    <button class="big-play" id="bigPlay" aria-label="Play the film">
+      <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg></span>
+      <span class="hint">Sound on · press play</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn" aria-label="Play">▶ Play</button>
+    <button id="restartBtn" aria-label="Restart from the beginning">⟲</button>
+    <input id="scrub" type="range" min="0" max="80" step="0.01" value="0" aria-label="Position in the film">
+    <span class="time" id="time">0:00 / 1:20</span>
+    <button id="muteBtn" aria-pressed="false" aria-label="Mute sound">🔊</button>
+  </div>
+
+  <ul class="scenes" id="scenes" aria-label="Jump to scene"></ul>
+
+  <ul class="wishes" aria-label="Three wishes">
+    <li><small>Wish 1</small><b>Be happy</b></li>
+    <li><small>Wish 2</small><b>Enjoy your life</b></li>
+    <li><small>Wish 3</small><b>Stay loved</b></li>
+  </ul>
+  <p class="sign">With all our heart, Dad &amp; Anna</p>
+</div>

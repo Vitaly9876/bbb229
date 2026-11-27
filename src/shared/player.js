@@ -80,7 +80,7 @@ function loop() {
 // wiring
 SCENES.forEach(s => {
   const li = document.createElement("li"), b = document.createElement("button");
-  b.textContent = `${s.ru} · ${s.name}`; b.addEventListener("click", () => seek(s.t0 + .01));
+  b.textContent = s.ru ? `${s.ru} · ${s.name}` : s.name; b.addEventListener("click", () => seek(s.t0 + .01));
   li.appendChild(b); ui.scenes.appendChild(li);
 });
 ui.big.addEventListener("click", play);
@@ -103,7 +103,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("visibilitychange", () => { if (document.hidden && P.playing) pause(); });
 
 // poster frame once fonts are in
-const POSTER = 2.8;
+const POSTER = window.FILM_POSTER ?? 2.8;
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { if (!P.playing) { render(P.playing ? P.t : (P.t || POSTER)); } });
 P.t = 0; render(POSTER); syncUI();
 window.__film = { render, seek, P }; // handy for frame-by-frame checks

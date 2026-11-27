@@ -109,9 +109,10 @@ canvas { display: block; width: 100%; height: 100%; }
   <p class="note">An original slapstick short in the spirit of the classic Soviet winter chase cartoons: a lanky fox, a quick squirrel, a skating rink, a sledding hill and a town square waiting for midnight. Characters, story and music are original. Space plays and pauses; the arrow keys skip 5 seconds.</p>
 </div>
 <script>
+
 "use strict";
 // ---------- core helpers ----------
-const W = 1280, H = 720, DURATION = 60;
+const W = 1280, H = 720, DURATION = window.FILM_DURATION || 60;
 const cv = document.getElementById("film");
 const ctx = cv.getContext("2d");
 const TAU = Math.PI * 2;
@@ -1303,6 +1304,7 @@ const pop = (A, w, v = .14) => { noise(A, w, .35, v, "lowpass", 1800, 120); nois
 const bigBell = (A, w) => { [1, 2.76, 5.4, 8.9].forEach((m, i) => osc(A, "sine", 196 * m, w, 2.6 / (i + 1), .16 / (i + 1))); };
 const tweet = (A, w) => { for (let i = 0; i < 3; i++) slide(A, w + i * .16, 2400, 3400, .1, .04); };
 
+// ---------- the cartoon's score ----------
 // --- the score (times in seconds on the film's clock) ---
 (function compose() {
   const T = 60 / 132 / 2; // eighth note at 132 bpm
@@ -1482,7 +1484,7 @@ function loop() {
 // wiring
 SCENES.forEach(s => {
   const li = document.createElement("li"), b = document.createElement("button");
-  b.textContent = `${s.ru} · ${s.name}`; b.addEventListener("click", () => seek(s.t0 + .01));
+  b.textContent = s.ru ? `${s.ru} · ${s.name}` : s.name; b.addEventListener("click", () => seek(s.t0 + .01));
   li.appendChild(b); ui.scenes.appendChild(li);
 });
 ui.big.addEventListener("click", play);
@@ -1505,7 +1507,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("visibilitychange", () => { if (document.hidden && P.playing) pause(); });
 
 // poster frame once fonts are in
-const POSTER = 2.8;
+const POSTER = window.FILM_POSTER ?? 2.8;
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { if (!P.playing) { render(P.playing ? P.t : (P.t || POSTER)); } });
 P.t = 0; render(POSTER); syncUI();
 window.__film = { render, seek, P }; // handy for frame-by-frame checks

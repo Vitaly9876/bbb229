@@ -1,6 +1,6 @@
 "use strict";
 // ---------- core helpers ----------
-const W = 1280, H = 720, DURATION = 60;
+const W = 1280, H = 720, DURATION = window.FILM_DURATION || 60;
 const cv = document.getElementById("film");
 const ctx = cv.getContext("2d");
 const TAU = Math.PI * 2;

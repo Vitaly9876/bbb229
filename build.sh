@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-# Assemble the single-file cartoon from src/ pieces.
+# Assemble the single-file films from src/ pieces.
 set -euo pipefail
 cd "$(dirname "$0")"
-{
-  cat src/00-shell.html
-  echo "<script>"
-  cat src/10-core.js src/20-fox.js src/30-squirrel.js src/40-props.js src/50-scenes-a.js src/51-scenes-b.js src/52-scenes-c.js src/60-audio.js src/70-player.js
-  echo "</script>"
-} > new-year-chase.html
-echo "built new-year-chase.html ($(wc -c < new-year-chase.html) bytes)"
+film() { # out shell pre-script files...
+  local out=$1 shell=$2 pre=$3; shift 3
+  { cat "$shell"; echo "<script>"; echo "$pre"; cat "$@"; echo "</script>"; } > "$out"
+  echo "built $out ($(wc -c < "$out") bytes)"
+}
+film new-year-chase.html src/cartoon/shell.html "" \
+  src/shared/core.js src/cartoon/fox.js src/cartoon/squirrel.js src/cartoon/props.js \
+  src/cartoon/scenes-a.js src/cartoon/scenes-b.js src/cartoon/scenes-c.js \
+  src/shared/synth.js src/cartoon/score.js src/shared/player.js
+if [ -f src/birthday/shell.html ]; then
+film luka-birthday.html src/birthday/shell.html "window.FILM_DURATION = 80; window.FILM_POSTER = 6.2;" \
+  src/shared/core.js src/birthday/scenes-a.js src/birthday/scenes-b.js \
+  src/shared/synth.js src/birthday/score.js src/shared/player.js
+fi
